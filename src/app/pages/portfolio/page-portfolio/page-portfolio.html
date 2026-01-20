@@ -1,0 +1,14 @@
+    <button (click)="openAddModal()">Add Portfolio</button>
+
+    <app-portfolio-table
+      [portfolios]="portfolios"
+      (edit)="openEditModal($event)"
+      (delete)="deletePortfolio($event)">
+    </app-portfolio-table>
+
+    <app-portfolio-modal
+      *ngIf="isModalOpen"
+      [portfolio]="selected"
+      (close)="closeModal()"
+      (save)="save($event)">
+    </app-portfolio-modal>

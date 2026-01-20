@@ -1,0 +1,30 @@
+    <div *ngIf="visible" class="modal-backdrop">
+      <div class="modal">
+        <h2>{{ isEdit ? 'Edit Portfolio' : 'Add Portfolio' }}</h2>
+
+        <form [formGroup]="form" (ngSubmit)="submit()">
+          <input formControlName="title" placeholder="Title" required />
+          <input formControlName="category" placeholder="Category" required />
+          <input formControlName="subCategory" placeholder="SubCategory" />
+          <textarea formControlName="description" placeholder="Description" required></textarea>
+
+          <label>
+            Featured: <input type="checkbox" formControlName="isFeatured" />
+          </label>
+
+          <div formArrayName="imagePaths">
+            <div *ngFor="let ctrl of images.controls; let i = index" style="display:flex; gap:8px; margin:8px 0;">
+              <input [formControlName]="i" placeholder="Image URL" style="flex:1;" />
+              <button type="button" (click)="removeImage(i)" style="color:red;">×</button>
+            </div>
+            <button type="button" (click)="addImage()">+ Add image</button>
+          </div>
+
+          <div style="margin-top:16px;">
+            <button type="submit" [disabled]="form.invalid">Save</button>
+            <button type="button" (click)="close.emit()">Cancel</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  `

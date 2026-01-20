@@ -1,0 +1,35 @@
+<table class="table-auto w-full border">
+  <thead>
+    <tr>
+      <th>Title</th>
+      <th>Category</th>
+      <th>SubCategory</th>
+      <th>Featured</th>
+      <th>Actions</th>
+    </tr>
+  </thead>
+  <tbody>
+    @for (item of portfolios; track item) {
+      <tr>
+        <td>{{ item.title }}</td>
+        <td>{{ item.category }}</td>
+        <td>{{ item.subCategory }}</td>
+        <td>{{ item.isFeatured ? 'Yes' : 'No' }}</td>
+        <td>
+          <button (click)="onEdit(item)">Edit</button>
+          <button (click)="onDelete(item.id)">Delete</button>
+        </td>
+      </tr>
+     }
+    <!-- <tr *ngFor="let portfolio of portfolios">
+      <td>{{ portfolio.title }}</td>
+      <td>{{ portfolio.category }}</td>
+      <td>{{ portfolio.subCategory }}</td>
+      <td>{{ portfolio.isFeatured ? 'Yes' : 'No' }}</td>
+      <td>
+        <button (click)="onEdit(portfolio)">Edit</button>
+        <button (click)="onDelete(portfolio.id)">Delete</button>
+      </td>
+    </tr> -->
+  </tbody>
+</table>
