@@ -1,62 +1,78 @@
-// portfolio-modal.component.ts
-import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, EventEmitter, Input, Output, OnChanges, SimpleChanges, inject } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
-import { ReactiveFormsModule, FormBuilder, FormGroup, Validators, FormArray } from '@angular/forms';
 import { Portfolio } from '../portfolio.model';
+import { PortfolioApiService } from '../portfolio-api.service';
+import { PortfolioStateService } from '../portfolio-state.service';
 
 @Component({
-  selector: 'app-portfolio-modal',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  selector: 'app-portfolio-modal',
   templateUrl: './portfolio-modal.html',
+  imports: [FormsModule, CommonModule]
 })
-export class PortfolioModalComponent {
-  @Input() portfolio: Portfolio | null = null;
+export class PortfolioModalComponent implements OnChanges {
+  @Input() editData?: Portfolio;
   @Output() close = new EventEmitter<void>();
-  @Output() save = new EventEmitter<Portfolio>();
 
-  form: FormGroup;
+  api = inject(PortfolioApiService);
+  state = inject(PortfolioStateService);
 
-  constructor(private fb: FormBuilder) {
-    this.form = this.fb.group({
-      id: [null],
-      title: ['', [Validators.required, Validators.maxLength(200)]],
-      category: ['', [Validators.required, Validators.maxLength(100)]],
-      subCategory: ['', Validators.maxLength(100)],
-      description: ['', Validators.required],
-      isFeatured: [false],
-      imagePaths: this.fb.array([])
-    });
-  }
+  model = {
+    id: '',
+    category: '',
+    subCategory: '',
+    title: '',
+    description: '',
+    isFeatured: false,
+    imagePaths: [] as string[]
+  };
 
-  get visible() { return this.portfolio !== undefined; } // trick to know it's bound
-  get isEdit() { return !!this.portfolio?.id; }
-
-  get images() {
-    return this.form.get('imagePaths') as FormArray;
-  }
-
-  ngOnChanges() {
-    if (this.portfolio) {
-      this.form.patchValue(this.portfolio);
-      while (this.images.length) this.images.removeAt(0);
-      this.portfolio.imagePaths?.forEach(url => this.images.push(this.fb.control(url)));
-    } else {
-      this.form.reset({ isFeatured: false });
-      this.images.clear();
+  ngOnChanges(changes: SimpleChanges) {
+    if (changes['editData']) {
+      this.model = this.editData
+        ? { ...this.editData, imagePaths: [...this.editData.imagePaths] }
+        : {
+            id: '',
+            category: '',
+            subCategory: '',
+            title: '',
+            description: '',
+            isFeatured: false,
+            imagePaths: []
+          };
     }
   }
 
-  addImage() {
-    this.images.push(this.fb.control(''));
+  // ADD new images
+  addImage(event: any) {
+    const files: FileList = event.target.files;
+    for (let i = 0; i < files.length; i++) {
+      const reader = new FileReader();
+      reader.onload = (e: any) => {
+        this.model.imagePaths.push(e.target.result);
+      };
+      reader.readAsDataURL(files[i]);
+    }
+    event.target.value = ''; // reset input
   }
 
+  // REMOVE image
   removeImage(index: number) {
-    this.images.removeAt(index);
+    this.model.imagePaths.splice(index, 1);
   }
 
-  submit() {
-    if (this.form.invalid) return;
-    this.save.emit(this.form.getRawValue());
+  save() {
+    if (this.editData) {
+      this.api.update(this.editData.id, this.model).subscribe(() => {
+        this.state.update({ ...this.model });
+        this.close.emit();
+      });
+    } else {
+      this.api.create(this.model).subscribe((id) => {
+        this.state.add({ ...this.model, id });
+        this.close.emit();
+      });
+    }
   }
 }

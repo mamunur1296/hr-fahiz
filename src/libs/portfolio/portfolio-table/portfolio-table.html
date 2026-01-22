@@ -1,35 +1,38 @@
-<table class="table-auto w-full border">
-  <thead>
-    <tr>
-      <th>Title</th>
-      <th>Category</th>
-      <th>SubCategory</th>
-      <th>Featured</th>
-      <th>Actions</th>
-    </tr>
-  </thead>
-  <tbody>
-    @for (item of portfolios; track item) {
+<div class="overflow-x-auto rounded-xl shadow-lg">
+  <table class="w-full text-sm border-collapse">
+    <thead class="bg-gradient-to-r from-indigo-600 to-violet-600 text-white">
       <tr>
-        <td>{{ item.title }}</td>
-        <td>{{ item.category }}</td>
-        <td>{{ item.subCategory }}</td>
-        <td>{{ item.isFeatured ? 'Yes' : 'No' }}</td>
-        <td>
-          <button (click)="onEdit(item)">Edit</button>
-          <button (click)="onDelete(item.id)">Delete</button>
+        <th class="px-4 py-3 text-left">Title</th>
+        <th class="px-4 py-3 text-left">Category</th>
+        <th class="px-4 py-3 text-left">Featured</th>
+        <th class="px-4 py-3 text-right">Actions</th>
+      </tr>
+    </thead>
+
+    <tbody>
+      <tr *ngFor="let p of portfolios" class="border-b hover:bg-indigo-50 transition duration-300">
+        <td class="px-4 py-3 font-semibold text-slate-800">{{ p.title }}</td>
+        <td class="px-4 py-3 text-slate-600">{{ p.category }}</td>
+        <td class="px-4 py-3">
+          <span
+            class="px-3 py-1 rounded-full text-xs font-bold transition"
+            [ngClass]="p.isFeatured ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-500'">
+            {{ p.isFeatured ? 'Featured' : 'Normal' }}
+          </span>
+        </td>
+        <td class="px-4 py-3 text-right flex justify-end gap-2">
+          <button
+            (click)="edit.emit(p)"
+            class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white shadow-lg transition transform hover:scale-105">
+            ✏ Edit
+          </button>
+          <button
+            (click)="delete(p.id)"
+            class="px-3 py-1.5 rounded-lg bg-rose-500 hover:bg-rose-600 text-white shadow-lg transition transform hover:scale-105">
+            🗑 Delete
+          </button>
         </td>
       </tr>
-     }
-    <!-- <tr *ngFor="let portfolio of portfolios">
-      <td>{{ portfolio.title }}</td>
-      <td>{{ portfolio.category }}</td>
-      <td>{{ portfolio.subCategory }}</td>
-      <td>{{ portfolio.isFeatured ? 'Yes' : 'No' }}</td>
-      <td>
-        <button (click)="onEdit(portfolio)">Edit</button>
-        <button (click)="onDelete(portfolio.id)">Delete</button>
-      </td>
-    </tr> -->
-  </tbody>
-</table>
+    </tbody>
+  </table>
+</div>

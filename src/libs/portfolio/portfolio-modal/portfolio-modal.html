@@ -1,30 +1,59 @@
-    <div *ngIf="visible" class="modal-backdrop">
-      <div class="modal">
-        <h2>{{ isEdit ? 'Edit Portfolio' : 'Add Portfolio' }}</h2>
+<div class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm">
+  <div class="w-full max-w-lg bg-white rounded-2xl shadow-2xl p-6 animate-fade-in transform transition duration-300 scale-100">
+    
+    <!-- HEADER -->
+    <div class="bg-gradient-to-r from-indigo-600 to-violet-600 text-white px-6 py-4 rounded-t-2xl">
+      <h2 class="text-xl font-bold tracking-wide">
+        {{ editData ? '✏ Edit Portfolio' : '➕ New Portfolio' }}
+      </h2>
+    </div>
 
-        <form [formGroup]="form" (ngSubmit)="submit()">
-          <input formControlName="title" placeholder="Title" required />
-          <input formControlName="category" placeholder="Category" required />
-          <input formControlName="subCategory" placeholder="SubCategory" />
-          <textarea formControlName="description" placeholder="Description" required></textarea>
+    <!-- BODY -->
+    <div class="p-6 space-y-4">
+      
+      <!-- Title & Category -->
+      <input type="text" placeholder="Title" [(ngModel)]="model.title"
+             class="w-full px-4 py-2 rounded-lg border focus:ring-2 focus:ring-indigo-400 transition"/>
+      <input type="text" placeholder="Category" [(ngModel)]="model.category"
+             class="w-full px-4 py-2 rounded-lg border focus:ring-2 focus:ring-violet-400 transition"/>
+      
+      <textarea rows="3" placeholder="Description" [(ngModel)]="model.description"
+                class="w-full px-4 py-2 rounded-lg border focus:ring-2 focus:ring-indigo-400 transition"></textarea>
 
-          <label>
-            Featured: <input type="checkbox" formControlName="isFeatured" />
+      <label class="flex items-center gap-3 text-slate-700">
+        <input type="checkbox" [(ngModel)]="model.isFeatured" class="w-5 h-5 text-emerald-600 focus:ring-emerald-400 transition"/>
+        Featured Portfolio
+      </label>
+
+      <!-- IMAGE UPLOAD / EXISTING IMAGES -->
+      <div>
+        <h3 class="font-semibold mb-2">Images</h3>
+        <div class="flex flex-wrap gap-3">
+          <!-- Existing Images -->
+          <div *ngFor="let img of model.imagePaths; let i = index" class="relative">
+            <img [src]="img" class="w-24 h-24 object-cover rounded-lg border shadow"/>
+            <button (click)="removeImage(i)"
+                    class="absolute top-0 right-0 bg-red-500 text-white rounded-full w-6 h-6 flex items-center justify-center hover:bg-red-600 transition">
+              ✕
+            </button>
+          </div>
+
+          <!-- Add New Image -->
+          <label class="w-24 h-24 border-2 border-dashed border-gray-300 rounded-lg flex flex-col items-center justify-center text-gray-500 cursor-pointer hover:border-indigo-400 transition">
+            + Add
+            <input type="file" (change)="addImage($event)" multiple hidden/>
           </label>
-
-          <div formArrayName="imagePaths">
-            <div *ngFor="let ctrl of images.controls; let i = index" style="display:flex; gap:8px; margin:8px 0;">
-              <input [formControlName]="i" placeholder="Image URL" style="flex:1;" />
-              <button type="button" (click)="removeImage(i)" style="color:red;">×</button>
-            </div>
-            <button type="button" (click)="addImage()">+ Add image</button>
-          </div>
-
-          <div style="margin-top:16px;">
-            <button type="submit" [disabled]="form.invalid">Save</button>
-            <button type="button" (click)="close.emit()">Cancel</button>
-          </div>
-        </form>
+        </div>
       </div>
     </div>
-  `
+
+    <!-- FOOTER -->
+    <div class="flex justify-end gap-3 px-6 pb-6">
+      <button (click)="close.emit()" class="px-4 py-2 rounded-lg border hover:bg-slate-100 transition">Cancel</button>
+      <button (click)="save()" class="px-5 py-2 rounded-lg text-white bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 shadow-lg transition transform hover:scale-105">
+        Save
+      </button>
+    </div>
+
+  </div>
+</div>

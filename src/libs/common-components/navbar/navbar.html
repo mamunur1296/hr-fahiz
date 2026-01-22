@@ -1,0 +1,44 @@
+<nav class="bg-white shadow-md sticky top-0 z-50">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex justify-between h-16 items-center">
+
+      <!-- Logo -->
+      <div class="flex-shrink-0">
+        <a routerLink="/" class="text-2xl font-bold text-indigo-600 hover:text-indigo-800">
+          VIRTUAL <span class="text-violet-600">ACADEMY</span>
+        </a>
+      </div>
+
+      <!-- Desktop Menu -->
+      <div class="hidden md:flex md:items-center md:space-x-6">
+        <a routerLink="/" routerLinkActive="text-indigo-600 font-semibold" class="text-gray-700 hover:text-indigo-600 transition">Home</a>
+        <a routerLink="/portfolio" routerLinkActive="text-indigo-600 font-semibold" class="text-gray-700 hover:text-indigo-600 transition">Portfolio</a>
+        <a routerLink="/services" routerLinkActive="text-indigo-600 font-semibold" class="text-gray-700 hover:text-indigo-600 transition">Services</a>
+        <a routerLink="/courses" routerLinkActive="text-indigo-600 font-semibold" class="text-gray-700 hover:text-indigo-600 transition">Courses</a>
+        <a routerLink="/contact" routerLinkActive="text-indigo-600 font-semibold" class="text-gray-700 hover:text-indigo-600 transition">Contact</a>
+      </div>
+
+      <!-- Mobile Hamburger -->
+      <div class="flex md:hidden">
+        <button (click)="toggleMenu()" class="p-2 rounded-md text-gray-700 hover:text-indigo-600 hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          <svg *ngIf="!isMenuOpen" class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+          </svg>
+          <svg *ngIf="isMenuOpen" class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Mobile Menu -->
+  <div *ngIf="isMenuOpen" class="md:hidden bg-white border-t border-gray-200">
+    <a routerLink="/" routerLinkActive="text-indigo-600 font-semibold" class="block px-4 py-2 text-gray-700 hover:text-indigo-600 hover:bg-gray-50">Home</a>
+    <a routerLink="/portfolio" routerLinkActive="text-indigo-600 font-semibold" class="block px-4 py-2 text-gray-700 hover:text-indigo-600 hover:bg-gray-50">Portfolio</a>
+    <a routerLink="/services" routerLinkActive="text-indigo-600 font-semibold" class="block px-4 py-2 text-gray-700 hover:text-indigo-600 hover:bg-gray-50">Services</a>
+    <a routerLink="/courses" routerLinkActive="text-indigo-600 font-semibold" class="block px-4 py-2 text-gray-700 hover:text-indigo-600 hover:bg-gray-50">Courses</a>
+    <a routerLink="/contact" routerLinkActive="text-indigo-600 font-semibold" class="block px-4 py-2 text-gray-700 hover:text-indigo-600 hover:bg-gray-50">Contact</a>
+  </div>
+</nav>

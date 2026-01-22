@@ -1,38 +1,43 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
+import { tap } from 'rxjs/operators';
 import { Portfolio } from './portfolio.model';
+import { PortfolioApiService } from './portfolio-api.service';
 
 @Injectable({ providedIn: 'root' })
 export class PortfolioStateService {
-  private portfoliosSubject = new BehaviorSubject<Portfolio[]>([]);
-  portfolios$ = this.portfoliosSubject.asObservable();
-  portfolioApi: any;
+  private api = inject(PortfolioApiService);
 
-  loadPortfolios() {
-  this.portfolioApi.getAll().subscribe((res: Portfolio[]) => {
-    this.portfoliosSubject.next(res);
-  });
-}
-  setPortfolios(portfolios: Portfolio[]) {
-    this.portfoliosSubject.next(portfolios);
+  private _portfolios = new BehaviorSubject<Portfolio[]>([]);
+  portfolios$ = this._portfolios.asObservable();
+
+  load() {
+    this.api.getPortfolios(false).subscribe(res => {
+      this._portfolios.next(res);
+    });
   }
 
-  addPortfolio(portfolio: Portfolio) {
-    const current = this.portfoliosSubject.getValue();
-    this.portfoliosSubject.next([portfolio, ...current]);
+  add(portfolio: Portfolio) {
+    this._portfolios.next([portfolio, ...this._portfolios.value]);
   }
 
-  updatePortfolio(updated: Portfolio) {
-    const current = this.portfoliosSubject.getValue();
-    const index = current.findIndex(p => p.id === updated.id);
-    if (index !== -1) {
-      current[index] = updated;
-      this.portfoliosSubject.next([...current]);
-    }
+  update(updated: Portfolio) {
+    this._portfolios.next(
+      this._portfolios.value.map(p => p.id === updated.id ? updated : p)
+    );
   }
 
-  removePortfolio(id: string) {
-    const current = this.portfoliosSubject.getValue().filter(p => p.id !== id);
-    this.portfoliosSubject.next(current);
+  remove(id: string) {
+    this._portfolios.next(
+      this._portfolios.value.filter(p => p.id !== id)
+    );
   }
+
+  // Public delete method returning observable
+  delete(id: string) {
+    return this.api.delete(id).pipe(
+      tap(() => this.remove(id))
+    );
+  }
+
 }

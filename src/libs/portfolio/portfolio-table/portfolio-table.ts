@@ -1,25 +1,28 @@
-import { Component, Input, Output, EventEmitter, OnInit } from '@angular/core';
+import { Component, EventEmitter, Input, Output, inject } from '@angular/core';
 import { Portfolio } from '../portfolio.model';
+import { PortfolioStateService } from '../portfolio-state.service';
+import { PortfolioApiService } from '../portfolio-api.service';
 import { CommonModule } from '@angular/common';
 
+
 @Component({
+  standalone: true,
   selector: 'app-portfolio-table',
   templateUrl: './portfolio-table.html',
   imports: [CommonModule],
 })
-export class PortfolioTableComponent implements OnInit {
-  @Input() portfolios: Portfolio[] = [];
+export class PortfolioTableComponent {
+  @Input() portfolios: Portfolio[] | null = [];
   @Output() edit = new EventEmitter<Portfolio>();
-  @Output() delete = new EventEmitter<string>();
 
-  ngOnInit() {
-    console.log('PortfolioTableComponent initialized with portfolios:', this.portfolios);
-  }
-  onEdit(portfolio: Portfolio) {
-    this.edit.emit(portfolio);
-  }
+  api = inject(PortfolioApiService);
+  state = inject(PortfolioStateService);
 
-  onDelete(id: string) {
-    this.delete.emit(id);
+  delete(id: string) {
+    if (!confirm('Delete this portfolio?')) return;
+
+    this.api.delete(id).subscribe(() => {
+      this.state.remove(id);
+    });
   }
 }

@@ -1,55 +1,51 @@
-import { Component, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, inject } from '@angular/core';
+import { CommonModule, AsyncPipe } from '@angular/common';
+import { PortfolioStateService } from '../../../../libs/portfolio/portfolio-state.service';
 import { Portfolio } from '../../../../libs/portfolio/portfolio.model';
-import { PortfolioApiService } from '../../../../libs/portfolio/portfolio-api.service';
+import { PortfolioCardComponent } from '../../../../libs/portfolio/portfolio-card/portfolio-card';
 import { PortfolioModalComponent } from '../../../../libs/portfolio/portfolio-modal/portfolio-modal';
 import { PortfolioTableComponent } from '../../../../libs/portfolio/portfolio-table/portfolio-table';
+import { ActivatedRoute, RouterModule } from '@angular/router';
 
 @Component({
-  selector: 'app-page-portfolio',
   standalone: true,
-  imports: [CommonModule, PortfolioModalComponent, PortfolioTableComponent],
-  templateUrl: './page-portfolio.html'
+  selector: 'app-page-portfolio',
+  templateUrl: './page-portfolio.html',
+  imports: [
+    CommonModule,
+    AsyncPipe,
+    PortfolioCardComponent,
+    PortfolioModalComponent,
+    PortfolioTableComponent,
+    RouterModule
+]
 })
-export class PagePortfolioComponent implements OnInit {
-save($event: Portfolio) {
-throw new Error('Method not implemented.');
-}
-  portfolios: Portfolio[] = [];
-  isModalOpen = false;
-  selected: Portfolio | null = null;
+export class PagePortfolioComponent {
+  state = inject(PortfolioStateService);
 
-  constructor(private api: PortfolioApiService) {}
+  isModalOpen = false;
+  editData?: Portfolio;
 
   ngOnInit() {
-    this.loadPortfolios();
+    this.state.load();
   }
 
-loadPortfolios() {
-    this.api.getAll().subscribe({               // ← fixed: this.api
-      next: (res: Portfolio[]) => {
-        this.portfolios = [...res];              // new reference
-        console.log('Portfolios loaded:', this.portfolios.length, this.portfolios);
-      },
-      error: (err: any) => console.error('API error:', err)
-    });
-  }
-
-  openAddModal() {
-    this.selected = null;
+  addNew() {
+    this.editData = undefined;
     this.isModalOpen = true;
   }
 
-  openEditModal(p: Portfolio) {
-    this.selected = { ...p }; // ← copy!
+  edit(portfolio: Portfolio) {
+    this.editData = portfolio;
     this.isModalOpen = true;
   }
 
-  closeModal() {
+  close() {
     this.isModalOpen = false;
-    this.selected = null;
   }
+
   deletePortfolio(id: string) {
-    this.api.delete(id).subscribe(() => this.loadPortfolios());
+    if (!confirm('Are you sure you want to delete this portfolio?')) return;
+    this.state.delete(id).subscribe();
   }
 }

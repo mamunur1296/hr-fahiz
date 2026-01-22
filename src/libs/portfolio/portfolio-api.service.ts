@@ -1,43 +1,27 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
-import {
-  Portfolio,
-  CreatePortfolioRequest,
-  UpdatePortfolioRequest
-} from './portfolio.model';
-import { environment } from '../../environments/environment';
+import { Portfolio, CreatePortfolioRequest, UpdatePortfolioRequest } from './portfolio.model';
 
 @Injectable({ providedIn: 'root' })
 export class PortfolioApiService {
-  
- getPortfolios(isFeatured = false): Observable<Portfolio[]> {
-    return this.http.get<Portfolio[]>(this.baseUrl, {
-      params: { isFeatured }
-    });
-}
   private http = inject(HttpClient);
-  environment = environment
-  private baseUrl = `${environment.apiUrl}/portfolios`;
+  private baseUrl = 'https://localhost:5001/portfolios';
 
-  getAll(isFeatured = false): Observable<Portfolio[]> {
-    return this.http.get<Portfolio[]>(this.baseUrl, {
-      params: { isFeatured }
-    });
+  getPortfolios(isFeatured = false): Observable<Portfolio[]> {
+    return this.http.get<Portfolio[]>(`${this.baseUrl}?isFeatured=${isFeatured}`);
   }
 
-  getById(id: string, isFeatured = false): Observable<Portfolio> {
-    return this.http.get<Portfolio>(`${this.baseUrl}/${id}`, {
-      params: { isFeatured }
-    });
+  getById(id: string): Observable<Portfolio> {
+    return this.http.get<Portfolio>(`${this.baseUrl}/${id}`);
   }
 
-  create(payload: CreatePortfolioRequest): Observable<string> {
-    return this.http.post<string>(this.baseUrl, payload);
+  create(data: CreatePortfolioRequest): Observable<string> {
+    return this.http.post<string>(this.baseUrl, data);
   }
 
-  update(id: string, payload: UpdatePortfolioRequest): Observable<void> {
-    return this.http.put<void>(`${this.baseUrl}/${id}`, payload);
+  update(id: string, data: UpdatePortfolioRequest): Observable<void> {
+    return this.http.put<void>(`${this.baseUrl}/${id}`, data);
   }
 
   delete(id: string): Observable<void> {
